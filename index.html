@@ -1,0 +1,392 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>🕝Late Students</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+body{
+    margin:0;
+    background:#0f2027;
+    font-family:Arial, sans-serif;
+}
+
+/* BUTTON */
+#openBtn{
+    position:fixed;
+    top:15px;
+    right:15px;
+    background:#1976d2;
+    color:white;
+    border:none;
+    padding:10px 16px;
+    border-radius:6px;
+    cursor:pointer;
+    z-index:100;
+}
+#openBtn:hover{background:#0d47a1}
+
+/* PANEL */
+#panel{
+    position:fixed;
+    top:0;
+    right:-100%;
+    width:360px;
+    height:100%;
+    background:#e3f2fd;
+    box-shadow:-4px 0 12px #0006;
+    padding:15px;
+    transition:0.4s;
+    z-index:200;
+}
+#close{
+    float:right;
+    cursor:pointer;
+    font-size:20px;
+    color:red;
+}
+
+/* ADMIN BAR */
+.admin{
+    display:flex;
+    gap:8px;
+    margin:10px 0;
+}
+.admin button{
+    flex:1;
+    padding:8px;
+    border:none;
+    background:#1565c0;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+.admin button:hover{background:#9ec991}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:rgb(53, 51, 51)
+}
+th{
+    background:#046bf3;
+    color:white;
+    padding:8px;
+}
+td{
+    padding:7px;
+    border:1px solid #000000;
+    text-align:center;
+}
+
+/* FORM */
+#form{display:none;margin-top:10px;}
+#form input{
+    width:100%;
+    padding:7px;
+    margin:4px 0;
+}
+#form button{
+    width:100%;
+    padding:8px;
+    background:#0c0c0c;
+    color:rgb(0, 0, 0);
+    border:none;
+}
+#error{color:red;text-align:center;}
+</style>
+</head>
+
+<body>
+
+<button id="openBtn" onclick="askOpen()">Late Students</button>
+
+<div id="panel">
+<span id="close" onclick="closePanel()">✖</span>
+<h3 style="text-align:center">Late Students</h3>
+
+<div class="admin">
+<button onclick="openAdd()">Add Student</button>
+<button onclick="removeAll()">Remove All</button>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Last</th>
+<th>Class</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+
+<div id="form">
+<input id="fn" placeholder="first name (lowercase)">
+<input id="ln" placeholder="last name (lowercase)">
+<input id="cl" placeholder="class (number)">
+<input id="sc" placeholder="section (A-Z)">
+<p id="error"></p>
+<button onclick="addStudent()">Save</button>
+</div>
+</div>
+
+<script>
+const PASS="048840";
+let data=JSON.parse(localStorage.getItem("late_students")||"[]");
+
+/* OPEN PANEL */
+function askOpen(){
+    document.getElementById("panel").style.right="0";
+    render();
+}
+
+function closePanel(){
+    document.getElementById("panel").style.right="-100%";
+    document.getElementById("form").style.display="none";
+}
+
+/* RENDER TABLE */
+function render(){
+    const t=document.getElementById("tbody");
+    t.innerHTML="";
+    data.forEach(s=>{
+        t.innerHTML+=`<tr>
+            <td>${s.fn}</td>
+            <td>${s.ln}</td>
+            <td>${s.cl}</td>
+            <td>${s.sc}</td>
+        </tr>`;
+    });
+}
+
+/* ADMIN */
+function openAdd(){
+    if(prompt("Password")===PASS){
+        document.getElementById("form").style.display="block";
+    } else alert("Wrong password");
+}
+
+function removeAll(){
+    if(prompt("Password")===PASS){
+        if(confirm("Delete all records?")){
+            data=[];
+            localStorage.removeItem("late_students");
+            render();
+        }
+    } else alert("Wrong password");
+}
+
+/* ADD */
+function addStudent(){
+    let fnv=fn.value.trim(),
+        lnv=ln.value.trim(),
+        clv=cl.value.trim(),
+        scv=sc.value.trim(),
+        e=document.getElementById("error");
+
+    if(!/^[a-z]+$/.test(fnv)) return e.innerText="first name lowercase only";
+    if(!/^[a-z]+$/.test(lnv)) return e.innerText="last name lowercase only";
+    if(!/^[0-9]+$/.test(clv)) return e.innerText="class number only";
+    if(!/^[A-Z]$/.test(scv)) return e.innerText="section A-Z only";
+
+    data.push({fn:fnv,ln:lnv,cl:clv,sc:scv});
+    localStorage.setItem("late_students",JSON.stringify(data));
+    fn.value=ln.value=cl.value=sc.value="";
+    e.innerText="";
+    render();
+}
+</script>
+<style>
+:root{
+  --bg:#0e1620;
+  --panel:#172028;
+  --muted:#9aa7b0;
+  --accent:#1de8c5;
+  --accent-2:#4bd6ff;
+  --neon:#2ff4bd;
+  --danger:#ffb86b;
+  --glass: rgba(255,255,255,0.03);
+  --glass-2: rgba(255,255,255,0.02);
+  --border: rgba(255,255,255,0.06);
+  --card:#142029;
+  --radius:14px;
+}
+
+*{box-sizing:border-box}
+html, body {
+  min-height: 100%;
+  margin: 0;
+  font-family: Poppins, system-ui, Segoe UI, Roboto, Arial;
+  background: linear-gradient(180deg, #0c1a2a 0%, #132b3d 50%, #0e1620 100%);
+  color: #d7eef0;
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(45,230,190,0.15) 0%, transparent 70%);
+  animation: floatGlow 8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes floatGlow {
+  0% { transform: translate(0,0) scale(1); }
+  50% { transform: translate(50px, 30px) scale(1.1); }
+  100% { transform: translate(0,0) scale(1); }
+}
+a{color:inherit;text-decoration:none}
+.container{max-width:1200px;margin:32px auto;padding:28px; position: relative; z-index: 1}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.logo-wrap{display:flex;align-items:center;gap:16px}
+.logo{
+  width:130px;height:130px;border-radius:24px;
+  background:linear-gradient(180deg,#14313a,#0e2228);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow: 0 6px 30px rgba(0,0,0,0.6), inset 0 -8px 24px rgba(0,0,0,0.4);
+  position:relative;
+  border: 2px solid rgba(255,255,255,0.03);
+}
+.logo::before{
+  content:'';
+  width:92px;
+  height:92px;
+
+  background:
+    url("https://i.ibb.co/HTG1BrbC/download-1-removebg-preview.png") center/contain no-repeat,
+    conic-gradient(
+      from 90deg at 50% 50%,
+     #ffffff 0 30deg,
+      #ffffff 30deg 120deg,
+      #ffffff 120deg 220deg,
+      #ffffff 220deg 360deg
+    );
+
+  transform: (12deg);
+  border-radius:12px;
+  box-shadow:
+    0 6px 18px rgba(0,0,0,0.6),
+    0 0 16px rgba(45,230,190,0.06);
+}
+
+.site-title{font-weight:700;letter-spacing:1px}
+.site-sub{font-size:13px;color:var(--muted);margin-top:6px}
+
+.btn {
+  background:var(--panel); padding:10px 18px;border-radius:40px;border:1px solid var(--border);
+  color:var(--muted); display:inline-flex; gap:10px; align-items:center; cursor:pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+}
+.btn:hover{transform:translateY(-2px)}
+
+.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:30px 0;flex-wrap:wrap}
+.hero-left, .hero-right{flex:1;min-width:200px}
+.hero-center{flex:0 0 210px;display:flex;align-items:center;justify-content:center}
+.server-name{font-family:'Press Start 2P',monospace;font-size:20px;color:var(--accent);text-align:center;letter-spacing:1px}
+.server-mode{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+
+.ip-card{
+  display:inline-flex;align-items:center;gap:18px;padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border:1px solid rgba(45,230,190,0.08); box-shadow: 0 8px 40px rgba(45,230,190,0.03); cursor:pointer;
+}
+.ip-bubble{width:56px;height:56px;border-radius:50%;background:linear-gradient(180deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#062a24;box-shadow:0 6px 30px rgba(45,230,190,0.06)}
+.ip-info{display:flex;flex-direction:column}
+.ip-text{font-weight:700;color:var(--neon);letter-spacing:0.6px}
+.ip-sub{font-size:12px;color:var(--muted);margin-top:6px}
+
+.glow { position:relative;padding:10px 14px;border-radius:12px;background:transparent;border:1px solid rgba(255,255,255,0.06);cursor:pointer; }
+.glow:hover{transform:translateY(-2px)}
+.glow:after{
+  content:'';position:absolute;left:-6px;right:-6px;top:-6px;bottom:-6px;border-radius:14px;
+  background:linear-gradient(90deg, rgba(42,239,200,0.06), rgba(75,214,255,0.04));
+  filter:blur(18px);opacity:0;transition:.3s;
+}
+.glow.active:after{opacity:1}
+
+.rules-area{margin-top:30px}
+.tabs{display:flex;gap:8px}
+.tab{padding:10px 14px;border-radius:10px;background:var(--panel);cursor:pointer;color:var(--muted)}
+.tab.active{background:linear-gradient(90deg, rgba(45,230,190,0.06), rgba(75,214,255,0.03)); color: #042b26; font-weight:700}
+.rules-card{margin-top:12px;padding:16px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); color:var(--muted)}
+.rule{padding:10px 12px;border-radius:8px;background:rgba(0,0,0,0.03);margin-bottom:8px}
+
+/* Staff Panel */
+.staff-btn{position:fixed;right:16px;bottom:18px;z-index:60;background:linear-gradient(180deg,#052b26,#0b3b35);
+  padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);cursor:pointer;color:var(--neon);box-shadow: 0 12px 40px rgba(0,0,0,0.6)}
+.staff-panel{position:fixed;right:-420px;top:0;height:100%;width:380px;background:linear-gradient(180deg,#0e1620,#071218);box-shadow:-24px 0 60px rgba(0,0,0,0.7);padding:20px;border-left:1px solid rgba(255,255,255,0.03);transition: right .35s cubic-bezier(.2,.8,.2,1);z-index:80;overflow-y:auto;}
+.staff-panel.open{right:0}
+.staff-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.staff-cat{margin-top:12px}
+.staff-role{font-weight:700;color:var(--accent);margin-bottom:8px}
+.member{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);margin-bottom:8px;color:var(--muted);display:flex;gap:12px;align-items:center}
+.member .dot{width:36px;height:36px;border-radius:8px;background:linear-gradient(180deg,#2ff4bd,#4bd6ff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#062a24}
+
+#ytPanel,#acceptPanel,#rejectPanel,#listPanel{
+  position:fixed;top:80px;right:-450px;width:400px;background:linear-gradient(180deg,#0e1620,#071218);box-shadow:-24px 0 60px rgba(0,0,0,0.7);padding:20px;border-left:1px solid rgba(255,255,255,0.03);transition: right .35s;z-index:90;max-height:80%;overflow-y:auto;border-radius:10px;
+}
+.panel.open{right:16px;}
+.panel h3{margin:0 0 12px 0;color:var(--accent);}
+.panel input{width:100%;margin-bottom:10px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:var(--panel);color:#fff;}
+.panel button{padding:8px 12px;margin-right:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:var(--accent);color:#000;cursor:pointer;}
+.panel button.reject{background:var(--danger);}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div class="logo-wrap">
+  <div class="logo"></div>
+  <div>
+    <div class="site-title">UPSS-32</div>
+    <div class="site-sub">🕝List Of Late Students •</div>
+  </div>
+</div>
+</header>
+
+<section class="hero">
+<div class="hero-left">
+  <div class="ip-card">
+    <div class="ip-bubble">32</div>
+    <div class="ip-info">
+      <div class="ip-sub">Campus <strong style="color:var(--accent)"></strong></div>
+    </div>
+  </div>
+</div>
+<div class="hero-center">
+  <div>
+    <div class="server-name">Usman_Public_School System</div>
+    <div class="server-mode"> | Shaping The Leaders OF Ummah |</div>
+  </div>
+</div>
+<div class="hero-right" style="text-align:right; margin-top:20px">
+  <div style="display:inline-flex;align-items:center;gap:12px">
+    <div style="text-align:right">
+      <div style="font-weight:700;color:var(--accent-2);">UPSS Website</div>
+      <div style="font-size:12px;color:var(--muted)">Click Emoji to join</div>
+    </div>
+    <a href="https://usman.edu.pk/" target="_blank" style="text-decoration:none">
+      <button class="glow" id="discordBtn"><span style="font-size:24px">💬</span>
+      </button>
+    </a>
+  </div>
+</div>
+</section>
+<h2 style="color:#4bd6ff;">VISION</h2>
+    <p>Nurturing generations to serve the role as leaders of Ummah</p>
+<h3 style="color:#4bd6ff;">MISSION</h3>
+<h5>To motivate the students in becoming future leaders, capable of providing guidance to the Muslim Ummah in all spheres of life and lead the contemporary world in accordance with the teachings of Islam.</h5>
+</script>
+</body>
+</html>
