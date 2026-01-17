@@ -1,5 +1,6 @@
 
 
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -9,123 +10,67 @@
 <!-- Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-body{
-    margin:0;
-    background:#0f2027;
-    font-family:Arial, sans-serif;
-}
-
-/* BUTTON */
-#openBtn{
-    position:fixed;
-    top:15px;
-    right:15px;
-    background:#1976d2;
-    color:white;
-    border:none;
-    padding:10px 16px;
-    border-radius:6px;
-    cursor:pointer;
-    z-index:100;
-}
-#openBtn:hover{background:#0d47a1}
-
-/* PANEL */
-#panel{
-    position:fixed;
-    top:0;
-    right:-100%;
-    width:360px;
-    height:100%;
-    background:#e3f2fd;
-    box-shadow:-4px 0 12px #0006;
-    padding:15px;
-    transition:0.4s;
-    z-index:200;
-}
-#close{
-    float:right;
-    cursor:pointer;
-    font-size:20px;
-    color:red;
-}
-
-/* ADMIN BAR */
-.admin{
-    display:flex;
-    gap:8px;
-    margin:10px 0;
-}
-.admin button{
-    flex:1;
-    padding:8px;
-    border:none;
-    background:#1565c0;
-    color:white;
-    border-radius:5px;
-    cursor:pointer;
-}
-.admin button:hover{background:#9ec991}
-
-/* TABLE */
-table{
-    width:100%;
-    border-collapse:collapse;
-    background:rgb(53, 51, 51)
-}
-th{
-    background:#046bf3;
-    color:white;
-    padding:8px;
-}
-td{
-    padding:7px;
-    border:1px solid #000000;
-    text-align:center;
-}
-
-/* FORM */
+body{margin:0; background:#02adfc; font-family:Arial, sans-serif;}
+#openBtn{position:fixed;top:15px;right:15px;background:#4bc3cc;color:rgb(3, 3, 3);border:none;padding:10px 16px;border-radius:6px;cursor:pointer;z-index:100;}
+#openBtn:hover{background:#07cee9}
+#panel{position:fixed;top:0;right:-100%;width:500%px;height:100%;background:#99dbd6;box-shadow:-4px 0 12px #0006;padding:15px;transition:0.4s;z-index:200;overflow-y:auto;}
+#close{float:right;cursor:pointer;font-size:20px;color:red;}
+.admin{display:flex;gap:8px;margin:10px 0;}
+.admin button{flex:1;padding:8px;border:none;background:#1e61b9;color:white;border-radius:1px solid #000000;cursor:pointer;}
+.admin button:hover{background:#0dbfc5;}
+table{width:100%;border-collapse:collapse;background: #858181;
+th{background:#5a5151d5;color:rgb(255, 255, 255);border-radius:1px solid #ffffff;padding:8px;}
+td{padding:7px;border:1px solid #000000;text-align:center;}
 #form{display:none;margin-top:10px;}
-#form input{
-    width:100%;
-    padding:7px;
-    margin:4px 0;
-}
-#form button{
-    width:100%;
-    padding:8px;
-    background:#0c0c0c;
-    color:rgb(0, 0, 0);
-    border:none;
-}
+#form input{width:100%;padding:7px;margin:4px 0;}
+#form button{width:100%;padding:8px;background:#1976d2;color:rgb(245, 0, 0);border:none;}
 #error{color:red;text-align:center;}
+
+/* Tabs */
+.tabs{display:flex;gap:8px;margin-top:10px;}
+.tab{flex:1;padding:8px;background:#272626;color:white;text-align:center;cursor:pointer;border-radius:6px;}
+.tab.active{background:#07cee9;color:#000;}
 </style>
 </head>
-
 <body>
 
 <button id="openBtn" onclick="askOpen()">Late Students</button>
 
 <div id="panel">
 <span id="close" onclick="closePanel()">✖</span>
-<h3 style="text-align:center">Late Students</h3>
+<h3 style="text-align:center">Late Students Panel</h3>
 
 <div class="admin">
 <button onclick="openAdd()">Add Student</button>
 <button onclick="removeAll()">Remove All</button>
 </div>
 
+<div class="tabs">
+<div class="tab active" onclick="switchTab('list')">All Students</div>
+<div class="tab" onclick="switchTab('alerts')">Late Alerts</div>
+</div>
+
+<!-- TAB CONTENT -->
+<div id="tab-list">
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Last</th>
+<th>First Name</th>
+<th>Last Name</th>
 <th>Class</th>
 <th>Section</th>
+<th>Late Count</th>
 </tr>
 </thead>
 <tbody id="tbody"></tbody>
 </table>
+</div>
+
+<div id="tab-alerts" style="display:none">
+<h4>List of Late student More than 3 times</h4>
+<div id="alertList"></div>
+<button onclick="resetAlert()">Reset Alerts</button>
+</div>
 
 <div id="form">
 <input id="fn" placeholder="first name (lowercase)">
@@ -139,69 +84,72 @@ td{
 
 <script>
 const PASS="048840";
-let data=JSON.parse(localStorage.getItem("late_students")||"[]");
+let data = JSON.parse(localStorage.getItem("late_students") || "[]");
+let alertData = JSON.parse(localStorage.getItem("alert_students") || "[]");
 
-/* OPEN PANEL */
-function askOpen(){
-    document.getElementById("panel").style.right="0";
-    render();
+function askOpen(){document.getElementById("panel").style.right="0"; render(); renderAlerts();}
+function closePanel(){document.getElementById("panel").style.right="-100%"; document.getElementById("form").style.display="none";}
+function openAdd(){if(prompt("Password")===PASS){document.getElementById("form").style.display="block";}else alert("Wrong password");}
+function removeAll(){if(prompt("Password")===PASS){if(confirm("Delete all records?")){data=[];alertData=[];localStorage.removeItem("late_students");localStorage.removeItem("alert_students");render();renderAlerts();}}else alert("Wrong password");}
+
+// Tabs
+function switchTab(tab){document.getElementById("tab-list").style.display = (tab==='list')?"block":"none"; document.getElementById("tab-alerts").style.display = (tab==='alerts')?"block":"none"; 
+document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+if(tab==='list') document.querySelector(".tab").classList.add("active"); else document.querySelectorAll(".tab")[1].classList.add("active");
 }
 
-function closePanel(){
-    document.getElementById("panel").style.right="-100%";
-    document.getElementById("form").style.display="none";
-}
-
-/* RENDER TABLE */
+// Render main table
 function render(){
     const t=document.getElementById("tbody");
     t.innerHTML="";
     data.forEach(s=>{
-        t.innerHTML+=`<tr>
-            <td>${s.fn}</td>
-            <td>${s.ln}</td>
-            <td>${s.cl}</td>
-            <td>${s.sc}</td>
-        </tr>`;
+        t.innerHTML+=`<tr><td>${s.fn}</td><td>${s.ln}</td><td>${s.cl}</td><td>${s.sc}</td><td>${s.late||1}</td></tr>`;
     });
 }
 
-/* ADMIN */
-function openAdd(){
-    if(prompt("Password")===PASS){
-        document.getElementById("form").style.display="block";
-    } else alert("Wrong password");
+// Render alerts
+function renderAlerts(){
+    const a=document.getElementById("alertList");
+    a.innerHTML="";
+    if(alertData.length===0){a.innerHTML="<p>No students</p>"; return;}
+    alertData.forEach(s=>{
+        a.innerHTML+=`<div>${s.fn} ${s.ln} (Late: ${s.late})</div>`;
+    });
 }
 
-function removeAll(){
-    if(prompt("Password")===PASS){
-        if(confirm("Delete all records?")){
-            data=[];
-            localStorage.removeItem("late_students");
-            render();
-        }
-    } else alert("Wrong password");
-}
-
-/* ADD */
+// Add student
 function addStudent(){
-    let fnv=fn.value.trim(),
-        lnv=ln.value.trim(),
-        clv=cl.value.trim(),
-        scv=sc.value.trim(),
-        e=document.getElementById("error");
-
+    let fnv=fn.value.trim(), lnv=ln.value.trim(), clv=cl.value.trim(), scv=sc.value.trim(), e=document.getElementById("error");
     if(!/^[a-z]+$/.test(fnv)) return e.innerText="first name lowercase only";
     if(!/^[a-z]+$/.test(lnv)) return e.innerText="last name lowercase only";
     if(!/^[0-9]+$/.test(clv)) return e.innerText="class number only";
     if(!/^[A-Z]$/.test(scv)) return e.innerText="section A-Z only";
 
-    data.push({fn:fnv,ln:lnv,cl:clv,sc:scv});
+    let existing = data.find(s=>s.fn===fnv && s.ln===lnv);
+    if(existing){
+        existing.late = (existing.late||1)+1;
+        if(existing.late > 2 ){
+            alertData.push(existing);
+            data = data.filter(s => !(s.fn===fnv && s.ln===lnv));
+        }
+    } else data.push({fn:fnv,ln:lnv,cl:clv,sc:scv,late:1});
+
     localStorage.setItem("late_students",JSON.stringify(data));
-    fn.value=ln.value=cl.value=sc.value="";
-    e.innerText="";
-    render();
+    localStorage.setItem("alert_students",JSON.stringify(alertData));
+    fn.value=ln.value=cl.value=sc.value=""; e.innerText="";
+    render(); renderAlerts();
 }
+
+// Reset alerts
+function resetAlert(){
+    if(prompt("Password")===PASS){
+        if(confirm("Reset all alerts?")){
+            alertData=[]; localStorage.setItem("alert_students",JSON.stringify(alertData)); renderAlerts();
+        }
+    } else alert("Wrong password");
+}
+
+render(); renderAlerts();
 </script>
 <style>
 :root{
